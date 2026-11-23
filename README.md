@@ -23,7 +23,7 @@ from `avn_postgres_db/pg-stack` when local).
 ```sh
 npm ci
 cp .env.example .env      # then fill in DATABASE_URL and TEST_DATABASE_URL
-npm run start:dev         # http://127.0.0.1:8800/api/v1/health
+npm run dev               # http://127.0.0.1:8800/api/v1/health
 ```
 
 Every setting is in `.env.example` with what it does. Required: `DATABASE_URL`,
@@ -34,8 +34,8 @@ A missing or bad value stops the service at startup and names the variable.
 
 | | |
 |---|---|
-| `npm run start:dev` | run with reload |
-| `npm run build && npm run start:prod` | build to `dist/` and run that |
+| `npm run dev` | run with reload |
+| `npm run build && npm run prod` | build to `dist/` and run that |
 | `npm test` | unit tests (no database) |
 | `npm run test:e2e` | the real app against Postgres, each test in a throwaway schema with the scraper's tables (`test/support/schema.sql`) |
 | `npm run lint`, `npm run typecheck`, `npm run format` | oxlint, tsc, prettier |
