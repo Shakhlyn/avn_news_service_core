@@ -4,6 +4,7 @@ import { minutes, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { SettingsModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { NewsModule } from './news/news.module.js';
 
 /** Requests per client address per minute, kept in memory. Writes have their own, lower limit. */
 export const DEFAULT_LIMIT = 120;
@@ -21,6 +22,7 @@ export class AppModule {
           throttlers: [{ ttl: minutes(1), limit: DEFAULT_LIMIT }],
         }),
         DatabaseModule,
+        NewsModule,
         HealthModule,
       ],
       providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
