@@ -41,6 +41,53 @@ describe('/api/v1/accepted', () => {
     expect((await http().get('/api/v1/accepted')).body.stories).toEqual([]);
   });
 
+  it('lists stories by when they happened, not when they were accepted', async () => {
+    const story = (id: string, ...published: string[]) =>
+      JSON.stringify({
+        id,
+        categories: [],
+        district: '',
+        score: 1,
+        reports: published.map((at, i) => ({
+          id: `${id}${i}`,
+          published_at: at,
+        })),
+      });
+    const add = (id: string, json: string, acceptedAt: string) =>
+      db.query("INSERT INTO accepted VALUES ($1, $2, $3, '')", [
+        id,
+        json,
+        acceptedAt,
+      ]);
+    // published 8 November, accepted last
+    await add(
+      'old',
+      story('old', '2026-11-08T05:00:00Z'),
+      '2026-11-23T06:00:00Z',
+    );
+    // first report 20 November, a later one 22 November
+    await add(
+      'mid',
+      story('mid', '2026-11-22T05:00:00Z', '2026-11-20T05:00:00Z'),
+      '2026-11-22T06:00:00Z',
+    );
+    // no dated report: its acceptance stands in
+    await add('undated', story('undated', ''), '2026-11-21T06:00:00Z');
+    await add(
+      'new',
+      story('new', '2026-11-22T09:00:00Z'),
+      '2026-11-22T10:00:00Z',
+    );
+
+    const listed = (await http().get('/api/v1/accepted')).body.stories;
+    expect(listed.map((s: { id: string }) => s.id)).toEqual([
+      'new',
+      'undated',
+      'mid',
+      'old',
+    ]);
+  });
+
   it('refuses an unknown story and a bad id', async () => {
     expect((await accept({ id: 'nope' })).status).toBe(404);
     const bad = await accept({ id: 'bad id!' });

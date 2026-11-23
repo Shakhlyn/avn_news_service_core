@@ -47,7 +47,7 @@ Everything is under `/api/v1`, answers JSON, and every error is `{"error": "..."
 | Route | What |
 |---|---|
 | `GET /news?from&to&source&topic&q&page&limit` | stories, widest reported first. No dates and no search: the last 24 hours of scraping. Review desk only (404 otherwise). |
-| `GET /accepted` | the accepted stories, newest first. `reviewing` says which mode the service is in. |
+| `GET /accepted` | the accepted stories, newest first by their earliest report's `published_at` (not by when they were accepted). `reviewing` says which mode the service is in. |
 | `POST /accepted` `{"id": "..."}` | accept a story (copied from the database). Review desk only. |
 | `DELETE /accepted/:id` | withdraw it. Review desk only. |
 | `GET /runs?limit` | the scraper's latest runs and their outcome |

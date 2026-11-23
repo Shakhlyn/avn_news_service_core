@@ -1,9 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
 import { utcIso } from '../database/sql.js';
+import type { Story } from '../news/news.types.js';
 
 const COLUMNS = `id, story, ${utcIso('accepted_at')} AS accepted_at, accepted_by`;
-import type { Story } from '../news/news.types.js';
+
+/**
+ * When a story happened: its earliest report's published_at, the date /news files it
+ * under. A story with no dated report falls back to when it was accepted.
+ */
+const STORY_DATE = `COALESCE(
+  (SELECT min(NULLIF(r->>'published_at', '')::timestamptz)
+   FROM jsonb_array_elements(accepted.story->'reports') r),
+  accepted.accepted_at)`;
 
 export interface AcceptedRow {
   id: string;
@@ -17,9 +26,10 @@ export interface AcceptedRow {
 export class AcceptedRepository {
   constructor(private readonly db: DatabaseService) {}
 
+  /** Newest story first, by when it happened, not when it was accepted. */
   list(): Promise<AcceptedRow[]> {
     return this.db.query<AcceptedRow>(
-      `SELECT ${COLUMNS} FROM accepted ORDER BY accepted.accepted_at DESC, id`,
+      `SELECT ${COLUMNS} FROM accepted ORDER BY ${STORY_DATE} DESC, accepted.accepted_at DESC, id`,
     );
   }
 
