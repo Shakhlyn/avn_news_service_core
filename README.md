@@ -37,7 +37,7 @@ A missing or bad value stops the service at startup and names the variable.
 | `npm run start:dev` | run with reload |
 | `npm run build && npm run start:prod` | build to `dist/` and run that |
 | `npm test` | unit tests (no database) |
-| `npm run test:e2e` | the real app against Postgres, each test in a throwaway schema built from the scraper's migrations |
+| `npm run test:e2e` | the real app against Postgres, each test in a throwaway schema with the scraper's tables (`test/support/schema.sql`) |
 | `npm run lint`, `npm run typecheck`, `npm run format` | oxlint, tsc, prettier |
 
 ## API
@@ -96,5 +96,4 @@ src/
   runs/        GET /runs
   health/      GET /health
 test/          e2e tests and their helpers
-reference/fastapi-service/   the FastAPI service this was ported from (read-only)
 ```

@@ -33,9 +33,9 @@ When a task says how to test, follow it. When it says nothing, cover the behavio
 
 ## AVN news service
 
-The API the AVN site's `/dashboard` reads, moved out of `avn_news_scraper` (FastAPI) so it can run on a server while scraping stays on a local machine. `reference/fastapi-service/` is a read-only copy of that service with a map of what went where; don't edit it.
+The API the AVN site's `/dashboard` reads, moved out of `avn_news_scraper` (FastAPI) so it can run on a server while scraping stays on a local machine.
 
-- The scraper owns the database schema (`avn migrate` in `avn_news_scraper`). This service reads `articles`, `article_categories`, `review` and `runs`, and writes only `accepted`. Never add migrations here. A schema change starts in the scraper, then gets copied into `reference/fastapi-service/migrations/`, which the tests load.
+- The scraper owns the database schema (`avn migrate` in `avn_news_scraper`). This service reads `articles`, `article_categories`, `review` and `runs`, and writes only `accepted`. Never add migrations here. A schema change starts in the scraper; when it touches a column used here, update `test/support/schema.sql`, which the tests load.
 - The JSON shape is a contract with the site (`src/scripts/news/` in the `avn` repo). Keep field names and errors (`{"error": "..."}`) as they are unless the site changes too.
 - SQL lives in repositories, with every value a `$n` parameter (`SqlParams` in `src/news/news.query.ts`). Timestamps leave Postgres through `utcIso()`, so microseconds aren't lost.
 - No sign-in, by decision: writes are guarded by `AVN_REVIEW=on`, the Origin check and CORS only.

@@ -7,6 +7,5 @@ coverage
 .claude
 .agents
 .idea
-reference
 test
 *.md

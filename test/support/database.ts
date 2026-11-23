@@ -1,13 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pg from 'pg';
 
-// The scraper owns the schema; tests build it from the same migration files.
-const MIGRATIONS = join(
-  import.meta.dirname,
-  '../../reference/fastapi-service/migrations',
-);
+// The scraper owns the schema; schema.sql holds the tables this service uses.
+const SCHEMA = readFileSync(join(import.meta.dirname, 'schema.sql'), 'utf8');
 
 export interface Article {
   id: string;
@@ -28,7 +25,7 @@ export interface Article {
   categories?: { category: string; score: number; matched_terms: string[] }[];
 }
 
-/** A throwaway schema with the real migrations. `url` points at it; `drop()` removes it. */
+/** A throwaway schema with the scraper's tables. `url` points at it; `drop()` removes it. */
 export class TestDatabase {
   private constructor(
     readonly url: string,
@@ -47,11 +44,7 @@ export class TestDatabase {
     const url = `${base}${base.includes('?') ? '&' : '?'}options=-c%20search_path%3D${schema}`;
     const client = new pg.Client({ connectionString: url });
     await client.connect();
-    for (const file of readdirSync(MIGRATIONS)
-      .filter((f) => f.endsWith('.sql'))
-      .sort()) {
-      await client.query(readFileSync(join(MIGRATIONS, file), 'utf8'));
-    }
+    await client.query(SCHEMA);
     return new TestDatabase(url, schema, admin, client);
   }
 
