@@ -1,6 +1,6 @@
 {
   "name": "avn-news-service-core",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "API for the AVN news watch: news and accepted stories from the scraper database",
   "author": "Shakhlyn",
   "private": true,
