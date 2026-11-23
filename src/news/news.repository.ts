@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Settings } from '../config/settings.js';
 import { DatabaseService } from '../database/database.service.js';
+import { utcIso } from '../database/sql.js';
 import {
   HITS,
   isLatest,
@@ -12,10 +13,6 @@ import {
 } from './news.query.js';
 import type { CategoryHit, NewsPage, Report, Story } from './news.types.js';
 import { type ArticleRow, buildStories, toReport } from './stories.js';
-
-// UTC with microseconds, as Postgres stores it. A JS Date would drop the microseconds,
-// and reports sort by this string.
-const PUBLISHED_AT = `to_char(a.published_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 
 interface CategoryRow {
   article_id: string;
@@ -107,7 +104,7 @@ export class NewsRepository {
   private async stories(where: string, params: SqlParams): Promise<Story[]> {
     const rows = await this.db.query<ArticleRow & { story: string }>(
       `SELECT a.id, a.url, a.canonical_url, a.source_id, a.source_name, a.language, a.title,
-              a.summary, a.body, ${PUBLISHED_AT} AS published_at, a.district, a.body_missing, ${STORY} AS story
+              a.summary, a.body, ${utcIso('a.published_at')} AS published_at, a.district, a.body_missing, ${STORY} AS story
        ${HITS} WHERE ${where}`,
       params.values,
     );
