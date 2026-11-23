@@ -27,6 +27,15 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+In this project, `src/main.ts` creates the app and `src/setup.ts` adds everything around the routes (CORS, Host check, helmet, body limit, prefix `/api/v1`, Zod validation, the error filter). The e2e tests call the same `setupApp`, so keep app-wide behaviour there. Unit tests sit beside the code as `*.spec.ts`; e2e tests are in `test/` and need `TEST_DATABASE_URL` (`npm test`, `npm run test:e2e`).
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
+
+## AVN news service
+
+The API the AVN site's `/dashboard` reads, moved out of `avn_news_scraper` (FastAPI) so it can run on a server while scraping stays on a local machine. `reference/fastapi-service/` is a read-only copy of that service with a map of what went where; don't edit it.
+
+- The scraper owns the database schema (`avn migrate` in `avn_news_scraper`). This service reads `articles`, `article_categories`, `review` and `runs`, and writes only `accepted`. Never add migrations here. A schema change starts in the scraper, then gets copied into `reference/fastapi-service/migrations/`, which the tests load.
+- The JSON shape is a contract with the site (`src/scripts/news/` in the `avn` repo). Keep field names and errors (`{"error": "..."}`) as they are unless the site changes too.
+- SQL lives in repositories, with every value a `$n` parameter (`SqlParams` in `src/news/news.query.ts`). Timestamps leave Postgres through `utcIso()`, so microseconds aren't lost.
+- No sign-in, by decision: writes are guarded by `AVN_REVIEW=on`, the Origin check and CORS only.
