@@ -1,6 +1,6 @@
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 
-/** The name in a Host header, without the port: "a.org:8100" -> "a.org", "[::1]:80" -> "[::1]". */
+/** The name in a Host header, without the port: "a.org:8800" -> "a.org", "[::1]:80" -> "[::1]". */
 export function hostName(header: string | undefined): string {
   const host = (header ?? '').trim().toLowerCase();
   if (host.startsWith('[')) return host.slice(0, host.indexOf(']') + 1);

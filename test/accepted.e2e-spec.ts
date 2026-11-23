@@ -62,7 +62,7 @@ describe('/api/v1/accepted', () => {
     await db.saveArticle({ id: 'a' });
     await db.saveArticle({ id: 'b' });
     expect((await accept({ id: 'a' }, { origin: SITE })).status).toBe(201);
-    const own = { host: '127.0.0.1:8100', origin: 'http://127.0.0.1:8100' };
+    const own = { host: '127.0.0.1:8800', origin: 'http://127.0.0.1:8800' };
     expect((await accept({ id: 'b' }, own)).status).toBe(201);
   });
 

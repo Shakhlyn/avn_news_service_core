@@ -23,7 +23,7 @@ from `avn_postgres_db/pg-stack` when local).
 ```sh
 npm ci
 cp .env.example .env      # then fill in DATABASE_URL and TEST_DATABASE_URL
-npm run start:dev         # http://127.0.0.1:8100/api/v1/health
+npm run start:dev         # http://127.0.0.1:8800/api/v1/health
 ```
 
 Every setting is in `.env.example` with what it does. Required: `DATABASE_URL`,
@@ -75,10 +75,10 @@ here: run `./serve.sh` or `avn run` in the scraper on the local machine.
 
 ```sh
 docker build -t avn-news-service-core .
-docker run -d --env-file .env -p 127.0.0.1:8100:8100 avn-news-service-core
+docker run -d --env-file .env -p 127.0.0.1:8800:8800 avn-news-service-core
 ```
 
-The image runs `node dist/main.js` as the `node` user and listens on `0.0.0.0:8100` inside
+The image runs `node dist/main.js` as the `node` user and listens on `0.0.0.0:8800` inside
 the container. Put a reverse proxy (TLS) in front, set `ALLOWED_HOSTS` to the public name,
 `CORS_ORIGINS` to the site, and `TRUST_PROXY=1`. The database must be reachable from both
 the server and the machine that scrapes.

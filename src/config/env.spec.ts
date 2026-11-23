@@ -11,7 +11,7 @@ describe('envSchema', () => {
   it('fills the defaults', () => {
     const env = envSchema.parse(base);
     expect(env).toMatchObject({
-      PORT: 8100,
+      PORT: 8800,
       HOST: '127.0.0.1',
       DB_POOL_MAX: 10,
       AVN_REVIEW: '',

@@ -10,11 +10,11 @@ COPY src ./src
 RUN npm run build && npm prune --omit=dev
 
 FROM node:26.13.1-trixie-slim
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=8100
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=8800
 WORKDIR /app
 COPY --from=build --chown=node:node /app/package.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 USER node
-EXPOSE 8100
+EXPOSE 8800
 CMD ["node", "dist/main.js"]
