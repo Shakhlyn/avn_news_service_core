@@ -2,12 +2,22 @@ import type { CategoryHit, Report, Story } from './news.types.js';
 
 export const SUMMARY_CHARS = 320;
 
-/** The first `limit` characters of `text`, cut at a word. */
+/**
+ * The first `limit` characters of `text`, cut at a word. It reads words only until it has
+ * more than `limit`, so a long article body costs no more CPU than a short one.
+ */
 export function snippet(
   text: string | null | undefined,
   limit = SUMMARY_CHARS,
 ): string {
-  const chars = Array.from((text ?? '').split(/\s+/).filter(Boolean).join(' '));
+  const words: string[] = [];
+  let length = 0; // code points of the words joined by single spaces
+  for (const [word] of (text ?? '').matchAll(/\S+/g)) {
+    length += (words.length ? 1 : 0) + Array.from(word).length;
+    words.push(word);
+    if (length > limit) break;
+  }
+  const chars = Array.from(words.join(' '));
   if (chars.length <= limit) return chars.join('');
   const cut = chars.slice(0, limit).join('');
   const space = cut.lastIndexOf(' ');

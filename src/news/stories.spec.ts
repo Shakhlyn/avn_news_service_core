@@ -1,5 +1,11 @@
 import type { Report } from './news.types.js';
-import { buildStories, safeUrl, snippet, toReport } from './stories.js';
+import {
+  buildStories,
+  safeUrl,
+  snippet,
+  SUMMARY_CHARS,
+  toReport,
+} from './stories.js';
 
 describe('snippet', () => {
   it('cuts at a word', () => {
@@ -10,6 +16,18 @@ describe('snippet', () => {
 
   it('drops a trailing danda or comma before the ellipsis', () => {
     expect(snippet('এক দুই। তিন', 9)).toBe('এক দুই…');
+  });
+
+  it('cuts a long body the same as a short one', () => {
+    const body = '  alpha\n\nbeta gamma '.repeat(200_000);
+    expect(snippet(body, 12)).toBe('alpha beta…');
+    expect(snippet(body, 17)).toBe('alpha beta gamma…');
+    expect(snippet(body).length).toBeLessThanOrEqual(SUMMARY_CHARS + 1);
+  });
+
+  it('keeps text that fits exactly', () => {
+    expect(snippet(' alpha  beta ', 10)).toBe('alpha beta');
+    expect(snippet('😀 😀', 3)).toBe('😀 😀');
   });
 });
 
